@@ -10,7 +10,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from utils.errors import ProcessingError
 from utils.file_utils import extract_text_from_file
-from utils.openai_utils import generate_summary, answer_question
+from utils.gemini_utils import generate_summary, answer_question
 from utils.audio_utils import text_to_speech, transcribe_audio
 from utils.auth_utils import register_user, validate_user, init_db, get_user_id, is_admin, save_summary, ensure_account
 from utils.db_utils import (
