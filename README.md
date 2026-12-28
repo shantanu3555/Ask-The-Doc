@@ -2,6 +2,8 @@
 
 Upload a document, photo or recording, get a summary in English, Hindi or Marathi, then ask questions about it. When an answer comes from a passage in the document, the app shows you where.
 
+**[Open the live app](https://ask-the-doc-pkbs.onrender.com)** (it may take about a minute to wake up on the first visit)
+
 ![Ask The Doc home page](docs/home.png)
 
 ## Features
