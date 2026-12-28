@@ -1,0 +1,25 @@
+{% extends "admin_layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Users | Ask The Doc admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Users</h1><label class="search">{{ ui.icon('search') }}<input type="search" class="search-bar" placeholder="Search users" aria-label="Search users" data-filter="#usersTable tbody tr"></label></div>
+<div class="card table-wrap"><table id="usersTable">
+    <thead><tr><th>Email</th><th>Role</th><th>Joined</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for id, email, role, created_at in users %}
+    <tr>
+        <td>{{ email }}</td>
+        <td><span class="tag {{ 'tag-mark' if role == 1 }}">{{ 'Admin' if role == 1 else 'User' }}</span></td>
+        <td>{{ created_at[:10] if created_at else 'Unknown' }}</td>
+        <td><div class="row-actions">
+        {% if email == session['user'] %}<span class="meta">This is you</span>{% else %}
+            <form method="POST" action="{{ url_for('demote_user' if role == 1 else 'promote_user', user_id=id) }}">{{ ui.csrf() }}<button class="btn btn-quiet btn-small">{{ 'Remove admin' if role == 1 else 'Make admin' }}</button></form>
+            <form method="POST" action="{{ url_for('delete_user', user_id=id) }}" data-confirm="Delete {{ email }} and all their summaries? You can't undo this.">{{ ui.csrf() }}<button class="btn-ghost delete-button" aria-label="Delete {{ email }}">{{ ui.icon('trash') }}</button></form>
+        {% endif %}
+        </div></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="empty" data-filter-empty hidden>No users match your search.</p>
+{% endblock %}

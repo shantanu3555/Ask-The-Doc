@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block body_class %}admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+{% block body %}
+<aside class="sidebar">
+    {{ ui.logo() }}
+    <nav aria-label="Admin">
+        {% for endpoint, label in [('admin_dashboard', 'Dashboard'), ('admin_users', 'Users'), ('admin_summaries', 'Summaries'), ('admin_insights', 'Insights')] %}
+        <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <nav class="sidebar-foot" aria-label="Account">
+        <a href="{{ url_for('home') }}">Back to site</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+        <button type="button" class="btn-ghost" data-theme-toggle aria-label="Switch between light and dark">{{ ui.icon('theme') }}</button>
+    </nav>
+</aside>
+<main id="main" class="admin-main">{% block content %}{% endblock %}</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='admin.js') }}"></script>{% endblock %}

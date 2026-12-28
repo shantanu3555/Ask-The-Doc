@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}My summaries | Ask The Doc{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>My summaries</h1>
+    {% if summaries %}
+    <label class="search">{{ ui.icon('search') }}<input type="search" class="search-bar" placeholder="Search your summaries" aria-label="Search your summaries" data-filter=".summary-card"></label>
+    {% endif %}
+</div>
+{% if summaries %}
+<div class="summary-grid">
+    {% for summary_id, summary, fmt, length, created in summaries %}
+    <article class="card summary-card" data-reveal>
+        <p class="meta"><span class="tag">{{ fmt | upper }}</span> {{ length.capitalize() }} length, <time data-utc="{{ created }}">{{ created }}</time></p>
+        <div class="summary-text clamp" id="s{{ summary_id }}">{{ summary }}</div>
+        <button type="button" class="text-link" data-expand="#s{{ summary_id }}" hidden>Show more</button>
+        <div class="actions">
+            <a class="btn btn-small" href="{{ url_for('ask_summary', summary_id=summary_id) }}">{{ ui.icon('chat') }}<span>Ask</span></a>
+            <button type="button" class="btn btn-quiet btn-small" data-copy="#s{{ summary_id }}">{{ ui.icon('copy') }}<span>Copy</span></button>
+            <form method="POST" action="{{ url_for('delete_my_summary', summary_id=summary_id) }}" data-confirm="Delete this summary? You can't undo this.">
+                {{ ui.csrf() }}
+                <button class="btn-ghost delete-button" aria-label="Delete summary">{{ ui.icon('trash') }}</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<p class="empty" data-filter-empty hidden>No summaries match your search.</p>
+{% else %}
+<div class="empty card">
+    <h2>Nothing here yet</h2>
+    <p>Summaries you create are saved here, so you can reread them or ask more questions.</p>
+    <a href="{{ url_for('summarize') }}" class="btn">Summarize a document</a>
+</div>
+{% endif %}
+{% endblock %}

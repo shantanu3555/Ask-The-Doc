@@ -1,0 +1,22 @@
+{% extends "admin_layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Summaries | Ask The Doc admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Summaries</h1><label class="search">{{ ui.icon('search') }}<input type="search" class="search-bar" placeholder="Search summaries" aria-label="Search summaries" data-filter="#summariesTable tbody tr"></label></div>
+<div class="card table-wrap"><table id="summariesTable">
+    <thead><tr><th>Summary</th><th>User</th><th>Type</th><th>Length</th><th>Date</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for id, email, summary, format, length, created_at in summaries %}
+    <tr>
+        <td class="cell-wide">{{ summary | truncate(110) }}</td><td>{{ email }}</td><td><span class="tag">{{ format | upper }}</span></td><td>{{ length.capitalize() }}</td><td>{{ created_at[:10] }}</td>
+        <td><div class="row-actions">
+            <button type="button" class="btn btn-quiet btn-small view-summary-btn" data-summary="{{ summary }}">View</button>
+            <form method="POST" action="{{ url_for('delete_summary_admin', summary_id=id) }}" data-confirm="Delete this summary? You can't undo this.">{{ ui.csrf() }}<button class="btn-ghost delete-button" aria-label="Delete summary">{{ ui.icon('trash') }}</button></form>
+        </div></td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">No summaries yet.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+<p class="empty" data-filter-empty hidden>No summaries match your search.</p>
+<dialog class="dialog dialog-wide" id="summaryModal" aria-labelledby="modalTitle"><h2 id="modalTitle">Full summary</h2><div class="summary-text" id="modalSummaryContent"></div><div class="dialog-actions"><button type="button" class="btn btn-quiet" data-close>Close</button></div></dialog>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% macro icon(name) -%}
+{%- set paths = {
+  'upload': '<path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  'file': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>',
+  'chat': '<path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>',
+  'copy': '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/>',
+  'download': '<path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/>',
+  'trash': '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  'send': '<path d="M5 12h14m0 0-6-6m6 6-6 6"/>',
+  'search': '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  'close': '<path d="M6 6l12 12M18 6 6 18"/>',
+  'theme': '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  'play': '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+  'pause': '<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',
+  'mic': '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>'
+} -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{{ paths[name] | safe }}</svg>
+{%- endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro logo() %}
+<a href="{{ url_for('home') }}" class="logo" aria-label="Ask The Doc, home">
+    <svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true">
+        <path class="logo-back back-b" d="M13 7h25l10 10v20a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6z"/>
+        <path class="logo-back back-a" d="M13 7h25l10 10v20a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6z"/>
+        <g class="logo-body">
+            <path class="logo-bubble" d="M13 5h22l13 13v19a7 7 0 0 1-7 7H25l-10 8.5V44h-2a7 7 0 0 1-7-7V12a7 7 0 0 1 7-7z"/>
+            <path class="logo-fold" d="M35 5v8a5 5 0 0 0 5 5h8z"/>
+            <g class="logo-eyes"><circle cx="19.5" cy="24" r="5.6"/><circle cx="34.5" cy="24" r="5.6"/><g class="logo-pupils"><circle cx="19.5" cy="24" r="2.9"/><circle cx="34.5" cy="24" r="2.9"/></g></g>
+            <path class="logo-smile" d="M20 34.5q7 5 14 0"/>
+        </g>
+    </svg>
+    <span class="logo-word" aria-hidden="true"><span class="logo-small">{% for c in 'Ask' %}<i>{{ c }}</i>{% endfor %} {% for c in 'The' %}<i>{{ c }}</i>{% endfor %}</span> <span class="logo-doc">{% for c in 'Doc' %}<i>{{ c }}</i>{% endfor %}</span></span>
+</a>
+{% endmacro %}
+
+{% macro player(src) %}
+<div class="player" data-player>
+    <audio controls preload="metadata" src="{{ src }}">Your browser can't play audio.</audio>
+    <div class="player-ui" hidden>
+        <button type="button" class="btn btn-icon player-toggle" aria-label="Play summary">{{ icon('play') }}{{ icon('pause') }}</button>
+        <div class="wave"><div class="wave-bars" aria-hidden="true"></div><input type="range" min="0" max="1000" value="0" aria-label="Position in recording"></div>
+        <span class="player-time">0:00</span>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro doc_face() %}
+<svg class="face" viewBox="0 0 80 92" aria-hidden="true">
+    <path class="face-page" d="M8 4h44l20 20v56a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z"/><path class="face-fold" d="M52 4v14a6 6 0 0 0 6 6h14z"/>
+    <g class="face-eyes"><circle cx="28" cy="46" r="9"/><circle cx="52" cy="46" r="9"/><g class="pupils"><circle cx="28" cy="46" r="4.5"/><circle cx="52" cy="46" r="4.5"/></g></g>
+    <path class="face-mouth" d="M32 66q8 7 16 0"/><ellipse class="cheek" cx="18" cy="60" rx="5" ry="3"/><ellipse class="cheek" cx="62" cy="60" rx="5" ry="3"/>
+</svg>
+{% endmacro %}
+
+{# Summary and document on one side, chat on the other. Answers highlight their source in the document. #}
+{% macro workspace(id, title, meta, summary, context, audio=none, filename='document', animate=false, open_document=false) %}
+<article class="result" data-workspace>
+    <div class="card result-main">
+        <div>
+            <h2 class="file-title">{{ icon('file') }}<span>{{ title }}</span></h2>
+            <p class="meta">{{ meta }}</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="View">
+            <button type="button" role="tab" id="tab-s{{ id }}" aria-controls="summary-{{ id }}-panel" aria-selected="{{ 'false' if open_document else 'true' }}" {% if open_document %}tabindex="-1"{% endif %} data-tab="summary">Summary</button>
+            <button type="button" role="tab" id="tab-d{{ id }}" aria-controls="doc-{{ id }}-panel" aria-selected="{{ 'true' if open_document else 'false' }}" {% if not open_document %}tabindex="-1"{% endif %} data-tab="document">Document</button>
+        </div>
+        <div role="tabpanel" id="summary-{{ id }}-panel" aria-labelledby="tab-s{{ id }}" data-panel="summary" class="panel" {% if open_document %}hidden{% endif %}>
+            <div class="summary-text" id="summary-{{ id }}" {% if animate %}data-words{% endif %}>{{ summary }}</div>
+            {% if audio %}{{ player(audio) }}{% endif %}
+            <div class="actions">
+                <button type="button" class="btn btn-quiet btn-small" data-copy="#summary-{{ id }}">{{ icon('copy') }}<span>Copy</span></button>
+                <a href="data:text/plain;charset=utf-8,{{ summary | urlencode }}" download="summary_{{ filename }}.txt" class="btn btn-quiet btn-small">{{ icon('download') }}<span>Download</span></a>
+            </div>
+        </div>
+        <div role="tabpanel" id="doc-{{ id }}-panel" aria-labelledby="tab-d{{ id }}" data-panel="document" class="panel" {% if not open_document %}hidden{% endif %}>
+            <div class="doc-bar">
+                <p class="meta">Select text to explain, translate or mark it.</p>
+                <button type="button" class="btn btn-quiet btn-small" data-notes disabled>{{ icon('copy') }}<span>Copy notes</span></button>
+            </div>
+            <div class="doc-frame">
+                <div class="doc-text" tabindex="0" aria-label="Document text">{{ context }}</div>
+                <div class="doc-map" aria-hidden="true"></div>
+            </div>
+        </div>
+    </div>
+    <div class="card result-chat" data-mood="idle">
+        <div class="chat-head">
+            {{ doc_face() }}
+            <div><h3>Ask the Doc</h3><p class="chat-status" aria-live="polite">I've read it all. What do you want to know?</p></div>
+        </div>
+        <div class="chat-log" role="log" aria-live="polite">
+            <div class="quick">
+                {% for label, note, question in [
+                    ('Key points', 'The gist in a few lines', 'What are the key points?'),
+                    ('Dates', 'Deadlines and timings', 'Which dates or deadlines are mentioned?'),
+                    ('Make it simple', 'As if I were twelve', 'Explain this in simple words'),
+                    ('Watch out', 'Risks and catches', 'Is there anything in this document I should be careful about?'),
+                    ('Quiz me', 'Three questions to test me', 'Ask me three short quiz questions about this document, with the answers at the end.')] %}
+                <button type="button" class="pen-{{ loop.index0 }}" data-suggest="{{ question }}"><strong>{{ label }}</strong><span>{{ note }}</span></button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="chat-foot">
+            <div class="pens" role="radiogroup" aria-label="Highlighter colour">
+                {% for name in ['Lilac', 'Mint', 'Peach', 'Sky', 'Rose'] %}<label class="pen-{{ loop.index0 }}" title="{{ name }}"><input type="radio" name="pen-{{ id }}" value="{{ loop.index0 }}" {% if loop.first %}checked{% endif %} aria-label="{{ name }}"><i></i></label>{% endfor %}
+            </div>
+            <form class="chat-form">
+                <input type="text" class="chat-input" placeholder="Type your question" aria-label="Your question" autocomplete="off" maxlength="1000">
+                <button type="button" class="btn-ghost mic" aria-label="Ask by voice" hidden>{{ icon('mic') }}</button>
+                <button type="submit" class="btn btn-icon" aria-label="Ask">{{ icon('send') }}</button>
+            </form>
+        </div>
+    </div>
+    <div class="select-menu" role="toolbar" aria-label="Selected text" hidden>
+        <button type="button" data-act="explain">Explain</button><button type="button" data-act="hindi">In Hindi</button><button type="button" data-act="marathi">In Marathi</button><button type="button" data-act="mark">Mark</button>
+    </div>
+</article>
+{% endmacro %}

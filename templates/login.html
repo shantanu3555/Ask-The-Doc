@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Log in | Ask The Doc{% endblock %}
+{% block content %}
+<section class="auth card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to summarize documents and pick up where you left off.</p>
+    <form action="{{ url_for('login') }}" method="POST">
+        {{ ui.csrf() }}
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="password">Password</label>
+        <div class="password-field">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="btn-ghost" data-show-password aria-pressed="false">Show</button>
+        </div>
+        
+        <button type="submit" class="btn btn-large submit-btn">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

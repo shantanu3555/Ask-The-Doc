@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Ask The Doc{% endblock %}</title>
+    <script>
+        (() => {
+            let saved = null;
+            try { saved = localStorage.getItem("theme"); } catch (e) {}
+            const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+            document.documentElement.classList.add("js");
+        })();
+    </script>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Caveat:wght@600&family=Figtree:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a href="#main" class="skip-link">Skip to content</a>
+    {% block body %}{% endblock %}
+
+    <div class="toasts" id="toasts" role="status">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="toast {{ 'toast-error' if category == 'error' }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+
+    <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmText">
+        <p id="confirmText"></p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-quiet" data-close>Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmYes">Delete</button>
+        </div>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

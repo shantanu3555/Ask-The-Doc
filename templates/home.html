@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Ask The Doc | Skip to the part that matters{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+{% set docs = [
+    {'tab': 'Lease', 'title': 'Rental agreement, section 7',
+     'text': [['The monthly rent is payable in advance on or before ', 'rent', 'the fifth of each month', ', by bank transfer to the account named in Schedule A.'],
+              ['Should the tenant wish to vacate before the end of the term, the tenant shall provide ', 'notice', "sixty days' written notice", ' to the owner at the registered address.'],
+              ['The deposit shall be returned ', 'deposit', 'within thirty days of vacating', ', less the cost of any repairs beyond ordinary wear.']],
+     'qa': [['notice', 'How much notice do I give?', 'Sixty days, in writing.'], ['deposit', 'When do I get my deposit back?', 'Within thirty days of moving out, minus any repairs.'], ['rent', 'When is rent due?', 'By the fifth of each month, paid in advance.']]},
+    {'tab': 'Lecture', 'title': 'Biology lecture 4, transcript',
+     'text': [['So photosynthesis happens in two stages. The light reactions take place ', 'where', 'in the thylakoid membranes', ', where chlorophyll absorbs light.'],
+              ['Those reactions split water, and that is the bit people forget: ', 'oxygen', 'the oxygen you breathe comes from water', ', not from carbon dioxide.'],
+              ['Then the Calvin cycle uses that energy to build sugar. This will be on the test, so ', 'exam', 'read chapter six before Thursday', '.']],
+     'qa': [['oxygen', 'Where does the oxygen come from?', 'From water, not carbon dioxide.'], ['exam', 'What should I read?', 'Chapter six, before Thursday.'], ['where', 'Where do light reactions happen?', 'In the thylakoid membranes.']]},
+    {'tab': 'Minutes', 'title': 'Project meeting, 14 March',
+     'text': [['The team agreed to ', 'date', 'move the launch to 2 May', ' so that testing can finish without weekend work.'],
+              ['Travel is on hold until the next quarter. The remaining budget is ', 'budget', '4.2 lakh rupees', ', most of it set aside for hosting.'],
+              ['Before the next meeting, ', 'owner', 'Asha will confirm the supplier contract', ' and share the signed copy.']],
+     'qa': [['date', 'When do we launch?', 'On 2 May, moved to allow more testing.'], ['owner', 'Who has the supplier contract?', 'Asha, who will confirm it before the next meeting.'], ['budget', 'How much budget is left?', '4.2 lakh rupees, mostly for hosting.']]}
+] %}
+<section class="hero" id="hero">
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <h1><span class="line"><span>Skip to</span></span> <span class="line"><span>the part</span></span> <span class="line"><span>that <mark>matters</mark></span></span></h1>
+            <p class="lead">Upload a PDF, photo or recording. Get a summary in English, Hindi or Marathi, then ask it anything.</p>
+            <a href="{{ url_for('summarize') }}" class="btn btn-large" data-magnet>Summarize a document</a>
+        </div>
+        <div class="demo" data-demo>
+            <div class="demo-tabs" role="group" aria-label="Example document">
+                {% for doc in docs %}<button type="button" data-doc="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ doc.tab }}</button>{% endfor %}
+            </div>
+            <div class="demo-stage">
+                <i class="paper p1" aria-hidden="true"></i><i class="paper p2" aria-hidden="true"></i><i class="paper p3" aria-hidden="true"></i>
+                <div class="demo-page">
+                    {% for doc in docs %}
+                    <div class="demo-doc" {% if not loop.first %}hidden{% endif %}>
+                        <p class="demo-title">{{ doc.title }}</p>
+                        {% for before, key, phrase, after in doc.text %}<p>{{ before }}<mark data-key="{{ key }}">{{ phrase }}</mark>{{ after }}</p>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <canvas aria-hidden="true"></canvas>
+                </div>
+                <p class="demo-answer bubble" aria-live="polite" hidden></p>
+                <div class="demo-face" data-mood="idle">{{ ui.doc_face() }}</div>
+            </div>
+            {% for doc in docs %}
+            <div class="demo-questions" {% if not loop.first %}hidden{% endif %}>
+                {% for key, question, answer in doc.qa %}<button type="button" class="chip pen-{{ (loop.index0 + docs.index(doc) * 2) % 5 }}" data-key="{{ key }}" data-answer="{{ answer }}">{{ question }}</button>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="wrap board" aria-labelledby="boardTitle">
+    <h2 id="boardTitle" data-reveal>Try it right here</h2>
+
+    <div class="tile lilac t-mark" data-reveal data-marker>
+        <h3>Mark what matters to you</h3>
+        <p class="tile-note">Click the sentences you'd keep, and a summary builds itself.</p>
+        <div class="mark-grid">
+            <p class="mark-text">{% for text, short, pick in [
+                ('The library opened in 1962 and still has its original reading desks.', 'It opened in 1962.', 0),
+                ('From 3 June it will close for ten weeks.', 'Closes 3 June for ten weeks.', 1),
+                ('The roof has leaked every monsoon since 2019.', 'The roof leaks.', 0),
+                ('Borrowed books can be returned to the Hill Road branch.', 'Return books to Hill Road.', 1),
+                ('Members voted for blue carpets.', 'New carpets will be blue.', 0),
+                ('All due dates move to 20 August.', 'Due dates move to 20 August.', 1)] %}<span role="button" tabindex="0" aria-pressed="false" data-short="{{ short }}" {% if pick %}data-pick{% endif %}>{{ text }}</span> {% endfor %}</p>
+            <div class="mark-out"><p class="mark-out-title">Your summary</p><ul aria-live="polite"></ul><p class="tile-note" data-empty>Nothing marked yet.</p></div>
+        </div>
+        <button type="button" class="btn btn-quiet btn-small" data-pick-all>Show a suggested pick</button>
+    </div>
+
+    <div class="tile sage t-length" data-reveal data-length>
+        <h3>Short, medium or long</h3>
+        <p class="length-text" aria-live="polite">Rent is due by the fifth of each month. To leave early, give sixty days' written notice. Your deposit comes back within thirty days.</p>
+        <label class="length-control"><span class="sr-only">Summary length</span><input type="range" min="0" max="2" value="1" step="1"><span class="ticks" aria-hidden="true"><span>Short</span><span>Medium</span><span>Long</span></span></label>
+    </div>
+
+    <div class="tile blush t-scan" data-reveal>
+        <h3>Photos become text</h3>
+        <p class="tile-note">Drag across the note to read it.</p>
+        <div class="scan" style="--cut: 45%">
+            <div class="scan-text"><p>Dr Mehta, Tuesday 4:30</p><p>Bring old reports</p><p>No food after 10 am</p></div>
+            <div class="scan-photo" aria-hidden="true"><p>Dr Mehta, Tuesday 4:30</p><p>Bring old reports</p><p>No food after 10 am</p></div>
+            <i class="scan-line" aria-hidden="true"></i>
+            <input type="range" min="0" max="100" value="45" aria-label="Reveal the extracted text">
+        </div>
+    </div>
+
+    <div class="tile sky t-files" data-reveal>
+        <h3>Bring almost any file</h3>
+        <p class="tile-note">PDF, Word, text, slides, sheets, photos and recordings. Go on, toss them around.</p>
+        <div class="toss" aria-hidden="true">{% for ext in ['PDF', 'DOCX', 'MP3', 'PNG', 'PPTX', 'XLSX', 'TXT', 'WAV'] %}<div class="toss-file"><b>{{ ext }}</b><i></i><i></i></div>{% endfor %}</div>
+    </div>
+
+    <div class="tile plain t-listen" data-reveal data-voices>
+        <div><h3>Hear it read aloud</h3><p class="tile-note">Real audio made by this app.</p>
+            <div class="segmented" role="group" aria-label="Voice language"><button type="button" aria-pressed="true" data-voice="en">English</button><button type="button" aria-pressed="false" data-voice="hi">हिन्दी</button><button type="button" aria-pressed="false" data-voice="mr">मराठी</button></div>
+        </div>
+        {% for lang in ['en', 'hi', 'mr'] %}<div data-voice-panel="{{ lang }}" {% if not loop.first %}hidden{% endif %}>{{ ui.player(url_for('static', filename='demo-' ~ lang ~ '.mp3')) }}</div>{% endfor %}
+    </div>
+</section>
+
+<section class="story" id="how" aria-label="How it works">
+    <div class="story-stage">
+        <div class="story-captions wrap">
+            <h2><span>Start with a mess of pages</span></h2>
+            <h2><span class="pen-2">We mark what matters</span></h2>
+            <h2><span class="pen-1">You read one summary</span></h2>
+        </div>
+        <div class="story-scene">
+            <div class="sheets" aria-hidden="true">{% for n in range(18) %}<div class="sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>{% endfor %}</div>
+            <div class="story-card">
+                <div class="segmented" role="group" aria-label="Summary language">
+                    <button type="button" aria-pressed="true" data-lang="en">English</button><button type="button" aria-pressed="false" data-lang="hi">हिन्दी</button><button type="button" aria-pressed="false" data-lang="mr">मराठी</button>
+                </div>
+                <p data-text="en" lang="en">The tenant must give sixty days' written notice. The deposit is returned within thirty days of moving out.</p>
+                <p data-text="hi" lang="hi" hidden>किरायेदार को साठ दिन पहले लिखित सूचना देनी होगी। घर खाली करने के तीस दिनों के भीतर जमा राशि लौटा दी जाएगी।</p>
+                <p data-text="mr" lang="mr" hidden>भाडेकरूने साठ दिवस आधी लेखी सूचना देणे आवश्यक आहे. घर सोडल्यानंतर तीस दिवसांच्या आत अनामत रक्कम परत केली जाईल.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="wrap">
+    <section class="section faq" id="faq" data-reveal>
+        <h2>Common questions</h2>
+        <div>
+            <details><summary>Is it free?</summary><p>Yes. You need an account, and each upload can be up to 16 MB in total.</p></details>
+            <details><summary>What happens to my files?</summary><p>Your text is sent to Google's Gemini to write the summary. The uploaded file is deleted once it has been read. Its text is saved with your summary so you can ask questions later, until you delete it. Please don't upload anything confidential.</p></details>
+            <details><summary>How accurate are the summaries?</summary><p>They're written by AI and are usually reliable for the main points, but can contain mistakes. Answers show the passage they came from, so you can check.</p></details>
+        </div>
+    </section>
+</div>
+<section class="wrap closing-wrap"><div class="closing" data-reveal><i class="paper p1" aria-hidden="true"></i><i class="paper p2" aria-hidden="true"></i><h2>Got something long to read?</h2><a href="{{ url_for('summarize') }}" class="btn btn-large" data-magnet>Summarize a document</a></div></section>
+<script src="{{ url_for('static', filename='home.js') }}" defer></script>
+{% endblock %}

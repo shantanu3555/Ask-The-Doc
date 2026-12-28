@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Summarize | Ask The Doc{% endblock %}
+{% macro choice(name, value, label, checked=false) %}
+<label><input type="radio" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %}><span>{{ label }}</span></label>
+{% endmacro %}
+{% block content %}
+{% if results %}
+<div class="page-head">
+    <h1>{{ 'Your summary' if results | length == 1 else 'Your summaries' }}</h1>
+    <a href="{{ url_for('summarize') }}" class="btn btn-quiet">Summarize another</a>
+</div>
+{% for result in results %}
+{% if result.error %}
+<article class="card result-error" data-reveal><h2>{{ result.filename }}</h2><p>{{ result.error }}</p></article>
+{% else %}
+{{ ui.workspace(loop.index, result.filename, summary_length.title() ~ ' length, ' ~ (result.summary.split() | length) ~ ' words', result.summary, result.extracted_text, result.audio_path, result.filename, true) }}
+{% endif %}
+{% endfor %}
+{% else %}
+<div class="page-head"><h1>Summarize a document</h1></div>
+<form id="summaryForm" class="composer" action="{{ url_for('summarize') }}" method="POST" enctype="multipart/form-data">
+    {{ ui.csrf() }}
+    <div class="card">
+        <div class="dropzone" id="dropzone">
+            <input type="file" name="files" id="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.pptx,.xlsx,.csv,.mp3,.wav,.m4a" multiple required aria-describedby="fileHint">
+            <label for="file">
+                <span class="fan" aria-hidden="true"><i></i><i></i><i>{{ ui.icon('upload') }}</i></span>
+                <strong>Drop files here, or browse</strong>
+                <span id="fileHint">PDF, Word, slides, sheets, photos or audio, up to 16 MB in total</span>
+            </label>
+        </div>
+        <ul class="file-list" id="fileList"></ul>
+        <p class="form-error" id="fileError" role="alert"></p>
+    </div>
+    <div class="card options">
+        <fieldset><legend>Style</legend><div class="segmented">
+            {{ choice('summary_type', 'brief', 'Brief', true) }}{{ choice('summary_type', 'detailed', 'Detailed') }}{{ choice('summary_type', 'bullet', 'Bullets') }}
+        </div></fieldset>
+        <fieldset><legend>Length</legend><div class="segmented">
+            {{ choice('summary_length', '1', 'Short') }}{{ choice('summary_length', '2', 'Medium', true) }}{{ choice('summary_length', '3', 'Long') }}
+        </div></fieldset>
+        <fieldset><legend>Language</legend><div class="segmented">
+            {{ choice('summary_language', 'english', 'English', true) }}{{ choice('summary_language', 'hindi', 'हिन्दी') }}{{ choice('summary_language', 'marathi', 'मराठी') }}
+        </div></fieldset>
+        <button type="submit" class="btn btn-large upload-button">Summarize</button>
+    </div>
+</form>
+<section class="samples" aria-labelledby="samplesTitle">
+    <h2 id="samplesTitle">No file handy? Try a sample</h2>
+    <div class="sample-row">
+        {% for tint, name, about, body in [
+            ('lilac', 'Rental agreement', 'Find the notice period and hidden costs', "RENTAL AGREEMENT\n\n1. Rent. The monthly rent is 18,500 rupees, payable in advance on or before the fifth of each month by bank transfer. A late fee of 500 rupees applies after the tenth.\n\n2. Term. This agreement runs for eleven months from 1 April. It may be renewed by written consent of both parties, with a rent increase of no more than five per cent.\n\n3. Notice. Should the tenant wish to vacate before the end of the term, the tenant shall provide sixty days' written notice to the owner at the registered address.\n\n4. Deposit. A deposit of 55,500 rupees is held by the owner. It shall be returned within thirty days of vacating, less the cost of any repairs beyond ordinary wear.\n\n5. Upkeep. The tenant pays for electricity, water and minor repairs up to 1,000 rupees. The owner is responsible for plumbing, wiring and structural repairs.\n\n6. Use. The flat is for residential use only. Subletting is not permitted. Pets are allowed with the owner's written consent."),
+            ('sage', 'Lecture notes', 'Turn a biology class into key points', "BIOLOGY LECTURE 4: PHOTOSYNTHESIS\n\nPhotosynthesis is how plants turn light into stored chemical energy. It happens inside chloroplasts and has two linked stages.\n\nThe light reactions take place in the thylakoid membranes. Chlorophyll absorbs light, mostly red and blue, which is why leaves look green. The energy splits water molecules and releases oxygen. This is the part people forget: the oxygen we breathe comes from water, not from carbon dioxide. The light reactions also produce ATP and NADPH.\n\nThe Calvin cycle takes place in the stroma. It does not need light directly, but it uses the ATP and NADPH made earlier. The enzyme rubisco fixes carbon dioxide, and the cycle builds a three-carbon sugar that the plant later turns into glucose and starch.\n\nThree things limit the rate: light intensity, carbon dioxide concentration and temperature. Whichever is in shortest supply sets the pace.\n\nFor the test on Thursday, read chapter six and be able to draw both stages."),
+            ('blush', 'Meeting minutes', 'Pull out decisions, dates and owners', "PROJECT MEETING, 14 MARCH\n\nPresent: Asha, Imran, Neel, Fatima.\n\nLaunch date. The team agreed to move the launch from 18 April to 2 May so that testing can finish without weekend work. Neel will tell the client by Friday.\n\nBudget. The remaining budget is 4.2 lakh rupees. Hosting is expected to use 2.6 lakh. Travel is on hold until the next quarter.\n\nSupplier. The contract with the printing supplier has not been signed. Asha will confirm the terms and share the signed copy before the next meeting.\n\nTesting. Fatima reported fourteen open bugs, three of them serious. Imran will fix the login problem first, as it blocks the other tests.\n\nAny other business. The weekly call moves to Tuesday at 10 am.\n\nNext meeting: 28 March at 3 pm.")] %}
+        <button type="button" class="tile {{ tint }} sample" data-sample="{{ name }}.txt" data-body="{{ body }}"><strong>{{ name }}</strong><span>{{ about }}</span></button>
+        {% endfor %}
+    </div>
+</section>
+<div class="working" id="working" role="status" hidden>
+    <div class="working-page" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="working-title" id="workingTitle"></p>
+    <p class="muted">Reading, summarizing and recording the audio. Long recordings and scans take longer.</p>
+</div>
+{% endif %}
+{% endblock %}

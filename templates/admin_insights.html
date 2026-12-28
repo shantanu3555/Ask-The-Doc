@@ -1,0 +1,15 @@
+{% extends "admin_layout.html" %}
+{% block title %}Insights | Ask The Doc admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Insights</h1></div>
+<dl class="stats">
+    <div class="card"><dt>Active users, last 7 days</dt><dd id="active-users">0</dd></div>
+    <div class="card"><dt>Total users</dt><dd id="total-users">0</dd></div>
+</dl>
+<div class="chart-pair">
+    <section class="card"><h2>New users, last 7 days</h2><div class="chart"><canvas id="registrationChart" role="img" aria-label="Bar chart of new users per day"></canvas></div></section>
+    <section class="card"><h2>Summaries by file type</h2><div class="chart"><canvas id="formatChart" role="img" aria-label="Bar chart of summaries by file type"></canvas></div></section>
+</div>
+<section class="card"><h2>Most active users</h2><div class="table-wrap"><table><thead><tr><th>Email</th><th class="num">Summaries</th></tr></thead><tbody id="topUsersTable"></tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>{{ super() }}{% endblock %}

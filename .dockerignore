@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.venv
+venv
+.vscode
+__pycache__
+**/__pycache__
+*.db
+uploads
+static/audio
+*.docx
+docs

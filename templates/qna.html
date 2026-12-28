@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as ui with context %}
+{% block title %}Ask | Ask The Doc{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Ask about this document</h1><a href="{{ url_for('my_summaries') }}" class="btn btn-quiet">Back to my summaries</a></div>
+{{ ui.workspace(1, 'Saved ' ~ (fmt | upper) ~ ' document', length.capitalize() ~ ' summary', summary, context, open_document=true) }}
+{% endblock %}

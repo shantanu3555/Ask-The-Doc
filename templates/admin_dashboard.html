@@ -1,0 +1,18 @@
+{% extends "admin_layout.html" %}
+{% block title %}Dashboard | Ask The Doc admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1></div>
+<dl class="stats">
+    <div class="card"><dt>Users</dt><dd id="total-users">{{ total_users }}</dd></div>
+    <div class="card"><dt>Admins</dt><dd id="total-admins">{{ admin_count }}</dd></div>
+    <div class="card"><dt>Summaries</dt><dd id="total-summaries">{{ total_summaries }}</dd></div>
+</dl>
+<section class="card"><h2>Summaries created, last 7 days</h2><div class="chart"><canvas id="summaryChart" role="img" aria-label="Line chart of summaries created per day"></canvas></div></section>
+<section class="card">
+    <div class="card-head"><h2>Latest summaries</h2><a href="{{ url_for('admin_summaries') }}" class="text-link">View all</a></div>
+    {% for email, summary, format, length, created_at in summaries[:5] %}
+    <div class="recent"><p>{{ summary | truncate(160) }}</p><p class="meta"><span class="tag">{{ format | upper }}</span> {{ email }}, <time data-utc="{{ created_at }}">{{ created_at }}</time></p></div>
+    {% else %}<p class="muted">No summaries yet.</p>{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>{{ super() }}{% endblock %}
